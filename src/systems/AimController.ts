@@ -54,8 +54,11 @@ export default class AimController {
    * Handle pointer down
    */
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
-    // Only allow aiming if pointer is in lower half of screen
-    if (pointer.y < this.scene.cameras.main.height * 0.5) {
+    // Only allow aiming if pointer is below the grid (to avoid clicking UI or bricks)
+    // Grid starts at GRID_OFFSET_Y and extends GRID_ROWS * CELL_SIZE downward
+    const gridBottom = GameConfig.GRID_OFFSET_Y + (GameConfig.GRID_ROWS * GameConfig.CELL_SIZE);
+
+    if (pointer.y < gridBottom) {
       return;
     }
 

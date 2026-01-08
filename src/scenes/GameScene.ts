@@ -177,16 +177,28 @@ export default class GameScene extends Phaser.Scene {
   private onVolleyComplete(): void {
     this.isVolleyActive = false;
 
-    // Advance grid down
+    // Move all bricks down
     this.advanceGrid();
 
-    // Check for checkpoint
-    if (this.scoreManager.isCheckpointWave()) {
-      // Checkpoint evaluation happens in scoreManager
-    } else if (
-      (this.scoreManager.getWave() + 1) % GameConfig.UPGRADE_INTERVAL === 0
-    ) {
-      // Show upgrade screen
+    // The wave number is still the CURRENT wave, not incremented yet
+    const currentWave = this.scoreManager.getWave();
+
+    // Check if CURRENT wave is a checkpoint wave
+    if (currentWave % GameConfig.CHECKPOINT_INTERVAL === 0) {
+      // Evaluate checkpoint for current wave
+      this.scoreManager.evaluateCheckpoint();
+      // Event handlers (checkpoint:passed or checkpoint:failed) will handle next steps
+      return;
+    }
+
+    // Not a checkpoint wave, increment and continue
+    this.scoreManager.incrementWave();
+
+    // Check what type of wave is next
+    const nextWave = this.scoreManager.getWave();
+
+    if (nextWave % GameConfig.UPGRADE_INTERVAL === 0 && nextWave % GameConfig.CHECKPOINT_INTERVAL !== 0) {
+      // Show upgrade screen (but not if it's also a checkpoint wave)
       this.showUpgradeScreen();
     } else {
       // Continue to next wave
@@ -195,7 +207,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Advance grid and spawn new bricks
+   * Advance grid (move bricks down and apply pressure)
    */
   private advanceGrid(): void {
     // Move all bricks down
@@ -207,9 +219,6 @@ export default class GameScene extends Phaser.Scene {
         this.scoreManager.applyBrickPressure(brick.value);
       }
     }
-
-    // Advance to next wave
-    this.scoreManager.nextWave();
   }
 
   /**
@@ -321,6 +330,8 @@ export default class GameScene extends Phaser.Scene {
       duration: 2000,
       onComplete: () => {
         text.destroy();
+        // Increment wave after passing checkpoint
+        this.scoreManager.incrementWave();
         this.nextWave();
       },
     });

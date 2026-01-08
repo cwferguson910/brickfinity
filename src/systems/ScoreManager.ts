@@ -45,20 +45,29 @@ export default class ScoreManager {
   }
 
   /**
-   * Advance to next wave
+   * Increment wave counter
    */
-  nextWave(): void {
+  incrementWave(): void {
     this.wave++;
 
-    // Reset brick pressure penalty
+    // Reset brick pressure penalty when advancing to new wave
     this.brickPressurePenalty = 0;
 
-    // Check if we reached a checkpoint
-    if (this.isCheckpointWave()) {
-      this.checkCheckpoint();
-    }
-
     this.scene.events.emit('wave:updated', this.wave);
+  }
+
+  /**
+   * Evaluate checkpoint for current wave
+   */
+  evaluateCheckpoint(): void {
+    this.checkCheckpoint();
+  }
+
+  /**
+   * Advance to next wave (legacy method, kept for compatibility)
+   */
+  nextWave(): void {
+    this.incrementWave();
   }
 
   /**

@@ -39,6 +39,9 @@ const config: Phaser.Types.Core.GameConfig = {
     pixelArt: false,
     antialias: true,
   },
+  dom: {
+    createContainer: false,
+  },
 };
 
 // Initialize the game
