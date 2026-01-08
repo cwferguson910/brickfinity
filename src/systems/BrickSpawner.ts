@@ -73,7 +73,7 @@ export default class BrickSpawner {
           [BrickType.ARMORED]: 15,
           [BrickType.WEAKSPOT]: 15,
           [BrickType.EXPLODING]: 10,
-          [BrickType.REWARD]: 8,
+          [BrickType.REWARD]: 18,
           [BrickType.ELITE]: 2,
         };
 
@@ -83,7 +83,7 @@ export default class BrickSpawner {
           [BrickType.ARMORED]: 20,
           [BrickType.WEAKSPOT]: 15,
           [BrickType.EXPLODING]: 15,
-          [BrickType.REWARD]: 7,
+          [BrickType.REWARD]: 14,
           [BrickType.ELITE]: 3,
         };
 
@@ -103,7 +103,7 @@ export default class BrickSpawner {
           [BrickType.ARMORED]: 10,
           [BrickType.WEAKSPOT]: 10,
           [BrickType.EXPLODING]: 10,
-          [BrickType.REWARD]: 8,
+          [BrickType.REWARD]: 18,
           [BrickType.ELITE]: 2,
         };
     }

@@ -12,6 +12,7 @@ export default class AimController {
   private launcher: Launcher;
   private aimLine: Phaser.GameObjects.Graphics;
   private currentAngle: number = 0;
+  private launcherX: number = 0;
   private isDragging: boolean = false;
   private assistMode: AimAssistMode = AimAssistMode.CLASSIC;
 
@@ -23,6 +24,7 @@ export default class AimController {
     this.aimLine = scene.add.graphics();
     this.aimLine.setDepth(25);
 
+    this.launcherX = launcher.x;
     this.setupInput();
   }
 
@@ -35,8 +37,14 @@ export default class AimController {
     this.scene.input.on('pointermove', this.onPointerMove, this);
     this.scene.input.on('pointerup', this.onPointerUp, this);
 
-    // Keyboard input (PC)
+    // Keyboard input (PC) - Arrow keys for launcher movement
     const cursors = this.scene.input.keyboard?.createCursorKeys();
+    
+    // A/D or Arrow keys for lateral movement
+    this.scene.input.keyboard?.on('keydown-A', () => this.moveLauncher(-10));
+    this.scene.input.keyboard?.on('keydown-D', () => this.moveLauncher(10));
+    this.scene.input.keyboard?.on('keydown-LEFT', () => this.moveLauncher(-10));
+    this.scene.input.keyboard?.on('keydown-RIGHT', () => this.moveLauncher(10));
     if (cursors) {
       this.scene.input.keyboard?.on('keydown-SPACE', this.onSpaceFire, this);
     }
@@ -180,6 +188,19 @@ export default class AimController {
    */
   isAiming(): boolean {
     return this.isDragging;
+  }
+
+  /**
+   * Move launcher laterally
+   */
+  moveLauncher(deltaX: number): void {
+    const gridBounds = this.scene.game.config.width as number;
+    this.launcherX = Phaser.Math.Clamp(
+      this.launcherX + deltaX,
+      60 + 40, // Grid offset + margin
+      gridBounds - 60 - 40
+    );
+    this.launcher.x = this.launcherX;
   }
 
   /**
