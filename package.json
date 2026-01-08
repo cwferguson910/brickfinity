@@ -1,0 +1,28 @@
+{
+  "name": "brickfinity",
+  "version": "1.0.0",
+  "description": "A turn-based brick breaker roguelite game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": [
+    "game",
+    "phaser",
+    "brick-breaker",
+    "roguelite"
+  ],
+  "author": "Caleb Ferguson",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.8"
+  },
+  "dependencies": {
+    "phaser": "^3.80.1"
+  }
+}
