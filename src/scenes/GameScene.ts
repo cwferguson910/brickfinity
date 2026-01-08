@@ -180,28 +180,40 @@ export default class GameScene extends Phaser.Scene {
     // Move all bricks down
     this.advanceGrid();
 
-    // The wave number is still the CURRENT wave, not incremented yet
-    const currentWave = this.scoreManager.getWave();
+    // Current wave just completed
+    const completedWave = this.scoreManager.getWave();
 
-    // Check if CURRENT wave is a checkpoint wave
-    if (currentWave % GameConfig.CHECKPOINT_INTERVAL === 0) {
-      // Evaluate checkpoint for current wave
+    // Check if we just completed a checkpoint wave (5, 10, 15, etc.)
+    if (completedWave % GameConfig.CHECKPOINT_INTERVAL === 0) {
+      // Evaluate checkpoint - this will emit checkpoint:passed or checkpoint:failed
       this.scoreManager.evaluateCheckpoint();
-      // Event handlers (checkpoint:passed or checkpoint:failed) will handle next steps
+      // Event handlers will handle progression
       return;
     }
 
-    // Not a checkpoint wave, increment and continue
-    this.scoreManager.incrementWave();
+    // Not a checkpoint - just advance to next wave
+    this.advanceToNextWave();
+  }
 
-    // Check what type of wave is next
+  /**
+   * Advance to the next wave (used for non-checkpoint progression)
+   */
+  private advanceToNextWave(): void {
+    // Increment wave counter
+    this.scoreManager.incrementWave();
     const nextWave = this.scoreManager.getWave();
 
+    // If we just moved into a new checkpoint period, update the target
+    if ((nextWave - 1) % GameConfig.CHECKPOINT_INTERVAL === 0 && nextWave > 1) {
+      this.scoreManager.updateTargetForNewPeriod();
+    }
+
+    // Check if next wave should show upgrades
     if (nextWave % GameConfig.UPGRADE_INTERVAL === 0 && nextWave % GameConfig.CHECKPOINT_INTERVAL !== 0) {
       // Show upgrade screen (but not if it's also a checkpoint wave)
       this.showUpgradeScreen();
     } else {
-      // Continue to next wave
+      // Spawn next wave
       this.nextWave();
     }
   }
@@ -327,12 +339,11 @@ export default class GameScene extends Phaser.Scene {
     this.tweens.add({
       targets: text,
       alpha: 0,
-      duration: 2000,
+      duration: 1500,
       onComplete: () => {
         text.destroy();
-        // Increment wave after passing checkpoint
-        this.scoreManager.incrementWave();
-        this.nextWave();
+        // Advance to next wave after checkpoint
+        this.advanceToNextWave();
       },
     });
   }

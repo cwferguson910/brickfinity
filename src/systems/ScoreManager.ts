@@ -38,9 +38,10 @@ export default class ScoreManager {
    */
   private calculateNextTarget(): void {
     const baseTarget = 100;
-    const wavesPassed = Math.floor((this.wave - 1) / GameConfig.CHECKPOINT_INTERVAL);
+    // Calculate which checkpoint period we're IN (0 for waves 1-5, 1 for waves 6-10, etc.)
+    const checkpointPeriod = Math.floor(this.wave / GameConfig.CHECKPOINT_INTERVAL);
     this.targetScore = Math.floor(
-      baseTarget * Math.pow(GameConfig.TARGET_SCORE_MULTIPLIER, wavesPassed + 1)
+      baseTarget * Math.pow(GameConfig.TARGET_SCORE_MULTIPLIER, checkpointPeriod)
     );
   }
 
@@ -92,11 +93,12 @@ export default class ScoreManager {
 
     if (effectiveScore >= this.targetScore) {
       // Success! Continue to next checkpoint
-      this.calculateNextTarget();
+      const currentTarget = this.targetScore; // Save for event
+
       this.scene.events.emit('checkpoint:passed', {
         wave: this.wave,
         score: this.score,
-        target: this.targetScore,
+        target: currentTarget,
       });
     } else {
       // Failure - game over
@@ -107,6 +109,13 @@ export default class ScoreManager {
         shortfall: this.targetScore - effectiveScore,
       });
     }
+  }
+
+  /**
+   * Update target for next checkpoint period (call after wave increment)
+   */
+  updateTargetForNewPeriod(): void {
+    this.calculateNextTarget();
   }
 
   /**
