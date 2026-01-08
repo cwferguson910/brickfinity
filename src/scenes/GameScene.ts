@@ -18,6 +18,7 @@ import MagnetLauncher from '@entities/launchers/MagnetLauncher';
 import Brick from '@entities/Brick';
 import SaveManager from '@utils/SaveManager';
 import UnlockManager from '@systems/UnlockManager';
+import SoundManager from '@systems/SoundManager';
 
 /**
  * GameScene
@@ -32,6 +33,7 @@ export default class GameScene extends Phaser.Scene {
   private upgradeManager!: UpgradeManager;
   private biomeManager!: BiomeManager;
   private aimController!: AimController;
+  private soundManager!: SoundManager;
 
   // Game state
   private runState!: RunState;
@@ -76,6 +78,7 @@ export default class GameScene extends Phaser.Scene {
     this.scoreManager = new ScoreManager(this);
     this.upgradeManager = new UpgradeManager(this);
     this.biomeManager = new BiomeManager(this);
+    this.soundManager = new SoundManager(this);
 
     // Create launcher
     const launcherPos = this.gridManager.getBottomCenter();
@@ -147,6 +150,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.isVolleyActive) return;
 
     this.isVolleyActive = true;
+    this.soundManager.playSfx(SoundManager.getSoundKeys().BALL_LAUNCH);
 
     // Get special ball effects from upgrades
     const specialBallEffects = this.upgradeManager.getSpecialBallEffects();
@@ -256,6 +260,7 @@ export default class GameScene extends Phaser.Scene {
   private onBrickDestroyed(brick: Brick): void {
     // Add score
     this.scoreManager.addScore(brick.value);
+    this.soundManager.playSfx(SoundManager.getSoundKeys().BRICK_DESTROY, 0.5);
   }
 
   /**
@@ -270,6 +275,7 @@ export default class GameScene extends Phaser.Scene {
    */
   private onPickupCollected(type: string): void {
     if (type === 'addBall') {
+      this.soundManager.playSfx(SoundManager.getSoundKeys().PICKUP_COLLECT);
       this.runState.ballCount++;
       this.updateBallCountUI();
     }
@@ -284,6 +290,7 @@ export default class GameScene extends Phaser.Scene {
     this.scene.launch(GameConfig.SCENES.UPGRADE, {
       choices,
       callback: (upgradeId: string) => {
+        this.soundManager.playSfx(SoundManager.getSoundKeys().UPGRADE_SELECT);
         this.upgradeManager.addUpgrade(upgradeId);
         this.nextWave();
       },
@@ -298,6 +305,7 @@ export default class GameScene extends Phaser.Scene {
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
 
+    this.soundManager.playSfx(SoundManager.getSoundKeys().CHECKPOINT_PASS);
     const text = this.add.text(width / 2, height / 2, 'CHECKPOINT PASSED!', {
       font: 'bold 48px monospace',
       color: '#00ff00',
@@ -323,6 +331,7 @@ export default class GameScene extends Phaser.Scene {
    */
   private onCheckpointFailed(data: { wave: number; score: number; target: number }): void {
     // Check for unlocks
+    this.soundManager.playSfx(SoundManager.getSoundKeys().CHECKPOINT_FAIL);
     // const unlocks = UnlockManager.checkUnlocks(data.wave, data.score);
     SaveManager.updateHighScore(data.score);
 

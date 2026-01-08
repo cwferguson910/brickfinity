@@ -1,17 +1,20 @@
 import Phaser from 'phaser';
 import { GameConfig } from '@config/GameConfig';
 import { LauncherType } from '../types';
+import SoundManager from '@systems/SoundManager';
 
 /**
  * MenuScene
  * Main menu with Play, Launchers, Cosmetics, Settings, Tutorial
  */
 export default class MenuScene extends Phaser.Scene {
+  private soundManager!: SoundManager;
   constructor() {
     super({ key: GameConfig.SCENES.MENU });
   }
 
   create(): void {
+    this.soundManager = new SoundManager(this);
     const width = this.cameras.main.width;
     const height = this.cameras.main.height;
 
@@ -99,6 +102,7 @@ export default class MenuScene extends Phaser.Scene {
 
     button.on('pointerup', () => {
       buttonText.setScale(1.05);
+      this.soundManager.playSfx(SoundManager.getSoundKeys().UI_CLICK);
       callback();
     });
   }

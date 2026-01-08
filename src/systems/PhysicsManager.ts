@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GameConfig } from '@config/GameConfig';
 import GridManager from './GridManager';
 import Ball from '@entities/Ball';
+import SoundManager from './SoundManager';
 import Brick from '@entities/Brick';
 
 /**
@@ -17,10 +18,12 @@ export default class PhysicsManager {
   private isVolleyActive: boolean = false;
   private fastForward: boolean = false;
   private pickups: Phaser.GameObjects.GameObject[] = [];
+  private soundManager: SoundManager;
 
   constructor(scene: Phaser.Scene, gridManager: GridManager) {
     this.scene = scene;
     this.gridManager = gridManager;
+    this.soundManager = new SoundManager(scene);
 
     // Listen for pickup spawns
     this.scene.events.on('pickup:spawn', this.onPickupSpawn, this);
@@ -95,18 +98,21 @@ export default class PhysicsManager {
     if (ball.x - ball.radius < bounds.left) {
       ball.x = bounds.left + ball.radius;
       ball.reflectX();
+      this.soundManager.playSfx(SoundManager.getSoundKeys().BALL_BOUNCE, 0.3);
     }
 
     // Right wall
     if (ball.x + ball.radius > bounds.right) {
       ball.x = bounds.right - ball.radius;
       ball.reflectX();
+      this.soundManager.playSfx(SoundManager.getSoundKeys().BALL_BOUNCE, 0.3);
     }
 
     // Top wall
     if (ball.y - ball.radius < bounds.top) {
       ball.y = bounds.top + ball.radius;
       ball.reflectY();
+      this.soundManager.playSfx(SoundManager.getSoundKeys().BALL_BOUNCE, 0.3);
     }
   }
 
@@ -122,6 +128,7 @@ export default class PhysicsManager {
         // Calculate collision normal
         const normal = this.getCollisionNormal(ball.getBounds(), brickBounds);
         ball.reflect(normal.x, normal.y);
+        this.soundManager.playSfx(SoundManager.getSoundKeys().BRICK_HIT, 0.4);
 
         // Apply damage
         const destroyed = brick.takeDamage(ball.damage);

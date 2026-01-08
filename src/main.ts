@@ -20,6 +20,8 @@ const config: Phaser.Types.Core.GameConfig = {
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: GameConfig.GAME_WIDTH,
+    height: GameConfig.GAME_HEIGHT,
   },
   physics: {
     default: 'arcade',
@@ -43,7 +45,8 @@ const config: Phaser.Types.Core.GameConfig = {
 const game = new Phaser.Game(config);
 
 // Expose game instance globally for debugging (optional)
-if (import.meta.env.DEV) {
+// @ts-ignore
+if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
   (window as any).game = game;
 }
 
