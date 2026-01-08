@@ -3,6 +3,8 @@ import { GameConfig } from '@config/GameConfig';
 import BootScene from '@scenes/BootScene';
 import MenuScene from '@scenes/MenuScene';
 import GameScene from '@scenes/GameScene';
+import UpgradeScene from '@scenes/UpgradeScene';
+import GameOverScene from '@scenes/GameOverScene';
 
 /**
  * Main entry point for Brickfinity
@@ -26,7 +28,7 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [BootScene, MenuScene, GameScene],
+  scene: [BootScene, MenuScene, GameScene, UpgradeScene, GameOverScene],
   fps: {
     target: GameConfig.TARGET_FPS,
     forceSetTimeOut: false,

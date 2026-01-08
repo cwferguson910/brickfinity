@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GameConfig } from '@config/GameConfig';
-import { LauncherType } from '@types/index';
+import { LauncherType } from '../types';
 
 /**
  * MenuScene
